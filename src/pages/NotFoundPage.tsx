@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <>
       <Helmet>
-        <title>Página não encontrada | Blog de Viagens</title>
+        <title>Página não encontrada | Meu Destino</title>
       </Helmet>
       <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-12 text-center">
         <p className="text-6xl font-bold text-slate-200">404</p>

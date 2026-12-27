@@ -1,0 +1,28 @@
+# Meu Destino — Guia Editorial de Viagens
+
+> Blog editorial independente de viagens em português (pt-BR), com roteiros práticos, guias de destinos no Brasil e no exterior e curadoria transparente de pacotes de viagem, aluguel de veículos e equipamentos essenciais por meio de parceiros afiliados.
+
+## Sobre o projeto
+- Site oficial: https://guiameudestino.com.br/
+- Idioma: Português do Brasil (pt-BR)
+- Proposta editorial: Ajudar viajantes a planejar roteiros com clareza, contexto local e recomendações honestas de hospedagem, transporte e equipamentos.
+- Política de transparência: Parte dos links comerciais são links de afiliados. Quando o leitor reserva ou compra por meio deles, o Meu Destino pode receber comissão sem custo adicional para o viajante.
+- Projeto digital e arquitetura web: Digital Monetize (https://digitalmonetize.com.br/?utm_source=meudestino&utm_medium=referral&utm_campaign=powered_by)
+
+## Seções editoriais principais
+- [Home](https://guiameudestino.com.br/): Destaques editoriais ("Em Foco"), navegação por temas, guias recentes com filtro por categoria e curadoria enxuta de essenciais de viagem.
+- [Blog de Viagens](https://guiameudestino.com.br/blog): Acervo completo de artigos, roteiros e dicas de viagem com filtros por categoria e localização.
+- [Categorias do Blog](https://guiameudestino.com.br/blog/categorias): Índice de temas editoriais (Destinos, Roteiros, Onde ficar, Experiências, Planeje sua viagem, Eventos e temporadas).
+- [Sobre Nós](https://guiameudestino.com.br/sobre): Manifesto editorial, critérios de curadoria e transparência sobre parcerias.
+
+## Vitrines de curadoria de afiliados
+- [Pacotes de Viagem](https://guiameudestino.com.br/pacotes-de-viagem): Seleção de pacotes nacionais e internacionais, passagens e hospedagens em parceiros confiáveis.
+- [Aluguel de Veículos](https://guiameudestino.com.br/veiculos): Comparativo de SUVs, sedans e carros econômicos nas principais locadoras parceiras.
+- [Equipamentos de Viagem](https://guiameudestino.com.br/equipamentos): Malas, mochilas, eletrônicos e acessórios testados e recomendados para viagem.
+- [Categorias de Produtos](https://guiameudestino.com.br/categorias): Navegação estruturada por nicho e categoria de oferta.
+
+## Páginas institucionais e legais
+- [Contato](https://guiameudestino.com.br/contato)
+- [Política de Privacidade](https://guiameudestino.com.br/politica-de-privacidade)
+- [Termos de Uso](https://guiameudestino.com.br/termos-de-uso)
+- [Sitemap XML](https://guiameudestino.com.br/sitemap.xml)

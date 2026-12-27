@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Container } from '../components/ui/Container';
 
@@ -99,7 +99,7 @@ export function ContactPage() {
 
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-accent)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-dark)]"
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-dark)]"
               >
                 Enviar Mensagem
               </button>
@@ -131,3 +131,4 @@ export function ContactPage() {
     </>
   );
 }
+

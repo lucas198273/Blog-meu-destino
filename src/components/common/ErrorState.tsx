@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 export function ErrorState({
@@ -10,11 +11,19 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border-red-200 bg-red-50 px-6 py-16 text-center">
-      <p className="text-lg font-semibold text-red-800">{title}</p>
-      {message ? <p className="text-sm text-red-600">{message}</p> : null}
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-6 py-14 text-center"
+    >
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-red-600 shadow-sm ring-1 ring-red-100">
+        <AlertCircle className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <p className="font-heading text-lg font-bold text-red-900">{title}</p>
+      {message ? (
+        <p className="max-w-md text-sm leading-relaxed text-red-700">{message}</p>
+      ) : null}
       {onRetry ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={onRetry} className="mt-1 min-h-11">
           Tentar novamente
         </Button>
       ) : null}

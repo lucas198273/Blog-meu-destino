@@ -1,19 +1,21 @@
 import { env } from '../config/env';
 import { ApiError } from './errors';
-import type { ApiResponse } from '../types/api';
-import type { PaginatedData } from '../types/api';
+import type { ApiResponse, PaginatedData } from '../types/api';
 
 /**
  * Único cliente HTTP do frontend.
  * - Somente GET (site público de leitura — sem POST/PUT/PATCH/DELETE).
  * - Sem Authorization (não autentica).
  * - Envia X-Tenant-Slug automaticamente.
+ * - Deduplica requisições GET simultâneas idênticas em voo.
  */
 
 export interface RequestOptions {
   tenantSlug?: string;
   signal?: AbortSignal;
 }
+
+const inFlightRequests = new Map<string, Promise<ApiResponse<unknown>>>();
 
 /** GET de item único: devolve `data` do envelope. */
 export async function apiGet<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -23,7 +25,6 @@ export async function apiGet<T>(path: string, options: RequestOptions = {}): Pro
 
 /**
  * GET de lista paginada: o backend devolve `{ items, meta }` dentro de `data`.
- * (shared/http/types.ts → PaginatedData<T>)
  */
 export async function apiGetList<T>(
   path: string,
@@ -38,7 +39,30 @@ async function request<T>(
   options: RequestOptions,
 ): Promise<ApiResponse<T>> {
   const slug = options.tenantSlug ?? env.DEFAULT_TENANT_SLUG;
+  const dedupKey = options.signal ? null : `${slug}::${path}`;
 
+  if (dedupKey) {
+    const existing = inFlightRequests.get(dedupKey);
+    if (existing) return existing as Promise<ApiResponse<T>>;
+  }
+
+  const promise = executeRequest<T>(path, slug, options.signal);
+
+  if (dedupKey) {
+    inFlightRequests.set(dedupKey, promise as Promise<ApiResponse<unknown>>);
+    promise.finally(() => {
+      inFlightRequests.delete(dedupKey);
+    });
+  }
+
+  return promise;
+}
+
+async function executeRequest<T>(
+  path: string,
+  slug: string,
+  signal?: AbortSignal,
+): Promise<ApiResponse<T>> {
   let res: Response;
   try {
     res = await fetch(`${env.API_URL}${path}`, {
@@ -47,7 +71,7 @@ async function request<T>(
         Accept: 'application/json',
         ...(slug ? { 'X-Tenant-Slug': slug } : {}),
       },
-      signal: options.signal,
+      signal,
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;

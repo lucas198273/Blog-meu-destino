@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   useBlogCategories,
@@ -8,13 +8,13 @@ import {
 } from '../hooks/usePosts';
 import { getCategoryTreeIds } from '../lib/categoryTree';
 import { Container } from '../components/ui/Container';
-import { PageLoader } from '../components/ui/Spinner';
+import { PostGridSkeleton } from '../components/common/Skeletons';
 import { PostList } from '../components/blog/PostList';
 import { BlogFiltersSidebar } from '../components/blog/BlogFiltersSidebar';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { Pagination } from '../components/common/Pagination';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema } from '../lib/seo';
 import { useLocations } from '../hooks/useLocations';
 
 const PAGE_SIZE = 9;
@@ -98,16 +98,32 @@ export function BlogListPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{name ? `${name} | Blog de Viagens` : 'Blog | Blog de Viagens'}</title>
-        <meta name="description" content="Todos os posts do blog: roteiros, destinos e dicas." />
-        <link rel="canonical" href={canonicalUrl(canonicalPath)} />
-      </Helmet>
+      <SeoMeta
+        title={name ? `${name} | Blog Meu Destino` : 'Blog | Meu Destino'}
+        description={
+          name
+            ? `Roteiros, guias e artigos sobre ${name} no Blog Meu Destino.`
+            : 'Todos os posts do blog: roteiros, destinos e dicas práticas de viagem.'
+        }
+        path={canonicalPath}
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Início', path: '/' },
+          { name: 'Blog', path: '/blog' },
+          ...(activeCategory
+            ? [{ name: activeCategory.nome, path: `/blog/categoria/${activeCategory.slug}` }]
+            : []),
+        ])}
+      />
       <Container className="py-8 sm:py-12">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-            {name ? `Tipo: ${name}` : 'Blog'}
-          </h1>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200/80 pb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
+              Acervo editorial
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              {name || 'Blog'}
+            </h1>
+          </div>
           <Link
             to="/blog/categorias"
             className="text-sm font-semibold text-teal-800 underline-offset-4 hover:underline"
@@ -149,7 +165,7 @@ export function BlogListPage() {
                   <button
                     type="button"
                     onClick={() => updateFilters({ location_slug: null })}
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-900"
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-medium text-teal-900"
                   >
                     {activeLocationName} <span aria-hidden="true">×</span>
                   </button>
@@ -171,7 +187,7 @@ export function BlogListPage() {
                 description="Verifique o endereço ou escolha outro tipo."
               />
             ) : isSlugValid && posts.isLoading ? (
-              <PageLoader />
+              <PostGridSkeleton count={6} />
             ) : isSlugValid && posts.isError ? (
               <ErrorState
                 message="Não foi possível carregar os posts."
@@ -179,7 +195,7 @@ export function BlogListPage() {
               />
             ) : isSlugValid && posts.data && posts.data.items.length > 0 ? (
               <>
-                <PostList posts={posts.data.items} />
+                <PostList posts={posts.data.items} categories={categories.data ?? []} />
                 {meta ? (
                   <Pagination
                     className="mt-10"

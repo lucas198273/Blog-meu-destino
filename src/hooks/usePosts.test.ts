@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor, createQueryWrapper, type Mock } from '../test/utils';
 import type { BlogPost, PaginatedData } from '../types';
-import { useBlogCategories, usePost, usePostProducts, usePosts } from './usePosts';
+import {
+  useBlogCategories,
+  usePost,
+  usePostProducts,
+  usePosts,
+  usePostsForCategoryTree,
+} from './usePosts';
 
 vi.mock('../api/blog', () => ({
   blogApi: {
@@ -42,6 +48,43 @@ describe('usePosts (hook de domínio — blog)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.items[0]?.title).toBe('A');
     expect(mockedApi.listPosts).toHaveBeenCalledWith({ limit: 10 });
+  });
+
+  it('usePostsForCategoryTree filtra diretamente com 1 categoria', async () => {
+    const page: PaginatedData<BlogPost> = {
+      items: [{ id: '2', slug: 'b', title: 'B', category_id: 'cat-1' } as BlogPost],
+      meta: { page: 1, limit: 6, total: 1, totalPages: 1 },
+    };
+    mockedApi.listPosts.mockResolvedValueOnce(page);
+
+    const { result } = renderHook(
+      () => usePostsForCategoryTree({ limit: 6 }, ['cat-1']),
+      { wrapper: createQueryWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.items[0]?.title).toBe('B');
+    expect(mockedApi.listPosts).toHaveBeenCalledWith({ limit: 6, category: 'cat-1' });
+  });
+
+  it('usePostsForCategoryTree une e ordena posts de múltiplas categorias', async () => {
+    mockedApi.listPosts
+      .mockResolvedValueOnce({
+        items: [{ id: '1', slug: 'a', title: 'Antigo', published_at: '2026-01-01T10:00:00Z' } as BlogPost],
+        meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
+      })
+      .mockResolvedValueOnce({
+        items: [{ id: '2', slug: 'b', title: 'Recente', published_at: '2026-02-01T10:00:00Z' } as BlogPost],
+        meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
+      });
+
+    const { result } = renderHook(
+      () => usePostsForCategoryTree({ limit: 6 }, ['cat-parent', 'cat-child']),
+      { wrapper: createQueryWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.items.map((p) => p.title)).toEqual(['Recente', 'Antigo']);
   });
 
   it('usePost busca por id ou slug', async () => {

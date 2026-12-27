@@ -49,8 +49,9 @@ export async function listCategoryTreeItems<T extends { id: string }, P extends 
         limit: 100,
       });
       const items = [...firstPage.items];
+      const totalPages = Math.max(1, firstPage.meta?.totalPages ?? 1);
 
-      for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
+      for (let page = 2; page <= totalPages; page += 1) {
         const result = await fetchPage({
           ...params,
           category,
@@ -77,10 +78,16 @@ export async function listCategoryTreeItems<T extends { id: string }, P extends 
       return leftOrder - rightOrder;
     }
 
-    const leftCreatedAt = 'created_at' in left ? left.created_at : undefined;
-    const rightCreatedAt = 'created_at' in right ? right.created_at : undefined;
-    const leftDate = typeof leftCreatedAt === 'string' ? Date.parse(leftCreatedAt) : NaN;
-    const rightDate = typeof rightCreatedAt === 'string' ? Date.parse(rightCreatedAt) : NaN;
+    const leftRawDate =
+      ('published_at' in left && typeof left.published_at === 'string' && left.published_at) ||
+      ('created_at' in left && typeof left.created_at === 'string' && left.created_at) ||
+      '';
+    const rightRawDate =
+      ('published_at' in right && typeof right.published_at === 'string' && right.published_at) ||
+      ('created_at' in right && typeof right.created_at === 'string' && right.created_at) ||
+      '';
+    const leftDate = leftRawDate ? Date.parse(leftRawDate) : NaN;
+    const rightDate = rightRawDate ? Date.parse(rightRawDate) : NaN;
     return Number.isNaN(leftDate) || Number.isNaN(rightDate) ? 0 : rightDate - leftDate;
   });
 

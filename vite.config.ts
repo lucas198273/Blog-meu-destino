@@ -7,7 +7,17 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist',
+    target: 'es2020',
     chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'query-vendor': ['@tanstack/react-query'],
+          'ui-vendor': ['lucide-react', 'react-helmet-async', 'clsx', 'tailwind-merge'],
+        },
+      },
+    },
   },
   server: {
     proxy: {
@@ -24,5 +34,3 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
   },
 });
-
-

@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SafeImage } from '../components/common/SafeImage';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { Link, useParams } from 'react-router-dom';
 import {
   Award,
@@ -22,9 +23,9 @@ import {
 } from '../lib/courseLabels';
 import { Container } from '../components/ui/Container';
 import { Badge } from '../components/ui/Badge';
-import { PageLoader } from '../components/ui/Spinner';
+import { ProductDetailSkeleton } from '../components/common/Skeletons';
 import { ErrorState } from '../components/common/ErrorState';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema, buildProductSchema } from '../lib/seo';
 
 /** Linha de "ícone + label + valor". Não renderiza se `value` for nulo. */
 function InfoItem({
@@ -96,7 +97,7 @@ export function ProductPage() {
     };
   }, [data]);
 
-  if (product.isLoading) return <PageLoader />;
+  if (product.isLoading) return <ProductDetailSkeleton />;
   if (product.isError) {
     return (
       <Container className="py-12">
@@ -105,7 +106,7 @@ export function ProductPage() {
           to="/pacotes-de-viagem"
           className="mt-4 inline-block text-sm text-[var(--color-primary)] hover:underline"
         >
-          ← Voltar aos cursos
+          ← Voltar aos pacotes
         </Link>
       </Container>
     );
@@ -118,14 +119,26 @@ export function ProductPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{data.meta_title ?? `${data.nome} | Meu Destino`}</title>
-        <meta
-          name="description"
-          content={data.meta_description ?? data.descricao ?? `Conheça ${data.nome} e encontre opções para sua viagem.`}
-        />
-        <link rel="canonical" href={canonicalUrl(`/destino/${data.slug}`)} />
-      </Helmet>
+      <SeoMeta
+        title={data.meta_title ?? `${data.nome} | Meu Destino`}
+        description={
+          data.meta_description ??
+          data.descricao ??
+          `Conheça ${data.nome} e encontre opções para sua viagem.`
+        }
+        path={`/destino/${data.slug}`}
+        image={cover?.url}
+        imageAlt={cover?.alt?.trim() || data.nome}
+        type="product"
+        jsonLd={[
+          buildProductSchema(data, `/destino/${data.slug}`),
+          buildBreadcrumbSchema([
+            { name: 'Início', path: '/' },
+            { name: 'Pacotes de Viagem', path: '/pacotes-de-viagem' },
+            { name: data.nome, path: `/destino/${data.slug}` },
+          ]),
+        ]}
+      />
 
       <Container className="py-12">
         <Link to="/pacotes-de-viagem" className="text-sm text-[var(--color-primary)] hover:underline">
@@ -139,7 +152,7 @@ export function ProductPage() {
               <img
                 src={cover.url}
                 alt={cover.alt?.trim() || `Imagem de ${data.nome}`}
-                fetchPriority="high"
+                {...({ fetchpriority: 'high' } as Record<string, string>)}
                 decoding="async"
                 className="aspect-[4/3] w-full rounded-xl object-cover"
               />
@@ -204,7 +217,7 @@ export function ProductPage() {
                 {/* CTA primário — laranja, uso estrito de conversão */}
                 <Link
                   to="/veiculos"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-dark)]"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-dark)]"
                 >
                   Comparar veículos para este destino
                 </Link>

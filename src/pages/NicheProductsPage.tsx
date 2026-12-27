@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
@@ -8,7 +8,7 @@ import { Pagination } from '../components/common/Pagination';
 import { NicheTabs } from '../components/products/NicheTabs';
 import { ProductGrid } from '../components/products/ProductGrid';
 import { Container } from '../components/ui/Container';
-import { PageLoader } from '../components/ui/Spinner';
+import { ProductGridSkeleton } from '../components/common/Skeletons';
 import {
   useNicheProductCategories,
   useProductsForCategoryTree,
@@ -16,7 +16,7 @@ import {
 import { trackEvent } from '../lib/analytics';
 import type { ListProductsParams, ProductNiche } from '../types/product';
 import { getCategoryTreeIds } from '../lib/categoryTree';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema } from '../lib/seo';
 import { useLocations } from '../hooks/useLocations';
 import { DynamicWidget } from '../components/widgets/DynamicWidget';
 
@@ -47,7 +47,7 @@ export function NicheProductsPage({ niche }: { niche: ProductNiche }) {
   const categories = useNicheProductCategories(niche);
   const locations = useLocations(niche !== 'equipamentos');
   const rawCategory = searchParams.get('category');
-  const selectedCategory = categories.data?.find(
+  const selectedCategory = (Array.isArray(categories.data) ? categories.data : []).find(
     (item) => item.id === rawCategory || item.slug === rawCategory,
   );
   const category = selectedCategory?.id ?? null;
@@ -78,7 +78,7 @@ export function NicheProductsPage({ niche }: { niche: ProductNiche }) {
     [niche, page, partner, location],
   );
   const selectedLocationId = useMemo(
-    () => locations.data?.find((item) => item.slug === location)?.id ?? null,
+    () => (Array.isArray(locations.data) ? locations.data : []).find((item) => item.slug === location)?.id ?? null,
     [locations.data, location],
   );
   const products = useProductsForCategoryTree(params, categoryIds);
@@ -167,36 +167,37 @@ export function NicheProductsPage({ niche }: { niche: ProductNiche }) {
 
   return (
     <>
-      <Helmet>
-        <title>
-          {niche === 'veiculos'
+      <SeoMeta
+        title={
+          niche === 'veiculos'
             ? 'Aluguel de Carros e Veículos para Viagem | Meu Destino'
             : niche === 'equipamentos'
               ? 'Equipamentos de Viagem e Acessórios | Meu Destino'
-              : 'Pacotes de Viagens Nacionais e Internacionais | Meu Destino'}
-        </title>
-        <meta
-          name="description"
-          content={
-            niche === 'veiculos'
-              ? 'Encontre carros para alugar nas melhores locadoras do Brasil e do mundo. Compare preços de SUVs, sedans e carros econômicos com nossos parceiros.'
-              : niche === 'equipamentos'
-                ? 'Encontre malas, eletrônicos e itens de camping com os melhores preços. Descubra equipamentos essenciais para sua aventura nas lojas parceiras.'
-                : 'Descubra pacotes de viagens, passagens e hospedagens para os melhores destinos. Encontre ofertas exclusivas em nossas agências parceiras.'
-          }
-        />
-        <link rel="canonical" href={canonicalUrl(canonicalPath)} />
-      </Helmet>
+              : 'Pacotes de Viagens Nacionais e Internacionais | Meu Destino'
+        }
+        description={
+          niche === 'veiculos'
+            ? 'Encontre carros para alugar nas melhores locadoras do Brasil e do mundo. Compare preços de SUVs, sedans e carros econômicos com nossos parceiros.'
+            : niche === 'equipamentos'
+              ? 'Encontre malas, eletrônicos e itens de camping com os melhores preços. Descubra equipamentos essenciais para sua aventura nas lojas parceiras.'
+              : 'Descubra pacotes de viagens, passagens e hospedagens para os melhores destinos. Encontre ofertas exclusivas em nossas agências parceiras.'
+        }
+        path={canonicalPath}
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Início', path: '/' },
+          { name: content.title, path: canonicalPath },
+        ])}
+      />
 
-      <section className="bg-gradient-to-br from-[#073b3e] via-[#0d5556] to-[#18736c] text-white">
-        <Container className="py-12 sm:py-16">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-teal-100">
-            Explore por categoria
+      <section className="border-b border-slate-200/80 bg-[var(--color-bg-warm)]">
+        <Container className="py-10 sm:py-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
+            Curadoria de ofertas
           </p>
-          <h1 className="max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="mt-2 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             {content.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
             {content.description}
           </p>
         </Container>
@@ -233,7 +234,7 @@ export function NicheProductsPage({ niche }: { niche: ProductNiche }) {
         </p>
 
         {products.isLoading ? (
-          <PageLoader />
+          <ProductGridSkeleton count={6} />
         ) : products.isError ? (
           <ErrorState
             message="Não foi possível carregar os produtos."

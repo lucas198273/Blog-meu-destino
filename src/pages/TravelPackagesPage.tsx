@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
@@ -9,7 +9,7 @@ import { DestinationFilters } from '../components/products/DestinationFilters';
 import { NicheTabs } from '../components/products/NicheTabs';
 import { ProductGrid } from '../components/products/ProductGrid';
 import { Container } from '../components/ui/Container';
-import { PageLoader } from '../components/ui/Spinner';
+import { PostGridSkeleton, ProductGridSkeleton } from '../components/common/Skeletons';
 import { usePosts } from '../hooks/usePosts';
 import {
   useNicheProductCategories,
@@ -17,7 +17,7 @@ import {
 } from '../hooks/useProducts';
 import type { ListProductsParams } from '../types/product';
 import { getCategoryTreeIds } from '../lib/categoryTree';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema } from '../lib/seo';
 
 const PAGE_SIZE = 12;
 
@@ -67,24 +67,25 @@ export function TravelPackagesPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Pacotes de Viagens Nacionais e Internacionais | Meu Destino</title>
-        <meta
-          name="description"
-          content="Descubra pacotes de viagens, passagens e hospedagens para os melhores destinos. Encontre ofertas exclusivas em nossas agências parceiras."
-        />
-        <link rel="canonical" href={canonicalUrl('/pacotes-de-viagem')} />
-      </Helmet>
+      <SeoMeta
+        title="Pacotes de Viagens Nacionais e Internacionais | Meu Destino"
+        description="Descubra pacotes de viagens, passagens e hospedagens para os melhores destinos. Encontre ofertas exclusivas em nossas agências parceiras."
+        path="/pacotes-de-viagem"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Início', path: '/' },
+          { name: 'Pacotes de Viagem', path: '/pacotes-de-viagem' },
+        ])}
+      />
 
-      <section className="bg-gradient-to-br from-[#073b3e] via-[#0d5556] to-[#18736c] text-white">
-        <Container className="py-12 sm:py-16">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-teal-100">
+      <section className="border-b border-slate-200/80 bg-[var(--color-bg-warm)]">
+        <Container className="py-10 sm:py-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
             Pacotes para sua próxima aventura
           </p>
-          <h1 className="max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="mt-2 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             Descubra pacotes de viagens inesquecíveis
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
             Encontre as melhores ofertas nacionais e internacionais e reserve diretamente com nossos parceiros.
           </p>
         </Container>
@@ -95,7 +96,7 @@ export function TravelPackagesPage() {
 
         <section aria-labelledby="packages-heading">
           <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-700">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
               Sua próxima viagem começa aqui
             </p>
             <h2
@@ -134,7 +135,7 @@ export function TravelPackagesPage() {
           </p>
 
           {packages.isLoading ? (
-            <PageLoader />
+            <ProductGridSkeleton count={6} />
           ) : packages.isError ? (
             <ErrorState
               message="Não foi possível carregar os pacotes."
@@ -191,7 +192,7 @@ export function TravelPackagesPage() {
           </div>
 
           {posts.isLoading ? (
-            <PageLoader />
+            <PostGridSkeleton count={3} />
           ) : posts.isError ? (
             <ErrorState
               message="Não foi possível carregar os guias de viagem."

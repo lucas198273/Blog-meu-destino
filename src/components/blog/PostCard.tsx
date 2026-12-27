@@ -1,61 +1,61 @@
 import { Link } from 'react-router-dom';
 import type { BlogPostSummary } from '../../types/blog';
+import { formatDate } from '../../lib/format';
 import { Card } from '../ui/Card';
-import { LocationBadge } from '../common/LocationBadge';
+import { SafeImage } from '../common/SafeImage';
 
-export function PostCard({ post }: { post: BlogPostSummary }) {
-  const excerpt = post.excerpt?.trim();
+interface PostCardProps {
+  post: BlogPostSummary;
+  categoryName?: string;
+}
+
+export function PostCard({ post, categoryName }: PostCardProps) {
+  const publishedLabel = formatDate(post.published_at ?? post.created_at);
+  const excerpt = post.excerpt ? (post.excerpt.length > 140 ? `${post.excerpt.slice(0, 140).trimEnd()}…` : post.excerpt) : '';
+  const metaParts = [publishedLabel, post.location?.nome].filter(Boolean);
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:border-slate-200 hover:shadow-md">
-      {/* Imagem */}
-      {post.cover_image_url ? (
-        <Link to={`/blog/${post.slug}`} className="block overflow-hidden">
-          <img
-            src={post.cover_image_url}
-            alt={post.title}
-            loading="lazy"
-            decoding="async"
-            className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        </Link>
-      ) : (
-        <div className="aspect-video w-full bg-[#F5F7F5]" />
-      )}
+    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-none transition-colors duration-300 hover:border-[#087e83]/30 hover:shadow-none">
+      <Link
+        to={`/blog/${post.slug}`}
+        className="relative block overflow-hidden bg-slate-100"
+        aria-label={`Ler artigo: ${post.title}`}
+      >
+        <SafeImage
+          src={post.cover_image_url ?? undefined}
+          alt={post.title}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          fallbackLabel="Meu Destino"
+        />
+      </Link>
 
-      {/* Conteúdo */}
-      <div className="flex flex-1 flex-col gap-3 p-3 sm:p-5">
-        {/* Título */}
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
+        {categoryName ? (
+          <span className="w-fit text-[11px] font-semibold uppercase tracking-[0.14em] text-[#065f63]">
+            {categoryName}
+          </span>
+        ) : null}
+
         <Link
           to={`/blog/${post.slug}`}
-          className="line-clamp-3 text-base font-semibold leading-snug text-[#222222] transition-colors group-hover:text-[var(--color-primary)] sm:text-[17px]"
+          className="font-heading line-clamp-2 text-base font-bold leading-snug text-[#222222] transition-colors group-hover:text-[var(--color-primary)] sm:text-[17px]"
         >
           {post.title}
         </Link>
 
-        {/* Excerpt (opcional) */}
         {excerpt ? (
           <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
             {excerpt}
           </p>
         ) : null}
 
-        {post.location_id ? (
-          <div>
-            <LocationBadge locationId={post.location_id} />
-          </div>
+        {metaParts.length > 0 ? (
+          <p className="mt-auto pt-1 text-xs text-slate-500">
+            {metaParts.join(' · ')}
+          </p>
         ) : null}
-
-        {/* Seta sutil no canto (estilo protótipo) */}
-        <div className="mt-auto flex justify-end pt-1">
-          <Link
-            to={`/blog/${post.slug}`}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-all group-hover:bg-[#E7F5F6] group-hover:text-[var(--color-primary)]"
-            aria-label={`Ler artigo: ${post.title}`}
-          >
-            
-          </Link>
-        </div>
       </div>
     </Card>
   );

@@ -2,50 +2,63 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="google-site-verification" content="ik8wvYzyysmvi_rUAEjf2xiPaEJEkZkCksrpC0oyhug" />
-    
-    <!-- Favicon e Logo para o Google (Aba do navegador e Resultados de Busca) -->
+
+    <!-- Preconnects para fontes e parceiros -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://lma.stay22.com" crossorigin />
+
+    <!-- Fontes carregadas sem @import bloqueante no CSS -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap"
+    />
+
+    <!-- Favicon e Logo -->
     <link rel="icon" type="image/webp" href="/assets/logogoogle.webp" />
     <link rel="apple-touch-icon" href="/assets/logogoogle.webp" />
 
-    <title>Meu Destino - Guia de Viagens, Aluguel de Carros e Pacotes</title>
-    <meta name="description" content="Encontre as melhores ofertas de viagens. Compare aluguel de veículos, pacotes nacionais, internacionais e equipamentos essenciais para sua aventura." />
-    <link rel="canonical" href="https://guiameudestino.com.br/" />
-    <meta name="theme-color" content="#087E83" />
+    <title>Meu Destino | Blog de viagens, roteiros e guias de destinos</title>
+<meta name="theme-color" content="#087E83" />
 
     <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Meu Destino" />
     <meta property="og:title" content="Meu Destino - Guia de Viagens, Aluguel de Carros e Pacotes" />
-    <meta property="og:description" content="Encontre as melhores ofertas de viagens. Compare aluguel de veículos, pacotes nacionais, internacionais e equipamentos essenciais para sua aventura." />
-    <!-- URL ABSOLUTA para a imagem aparecer no compartilhamento -->
-    <meta property="og:image" content="https://guiameudestino.com.br/assets/logogoogle.webp" />
-    <meta property="og:image:width" content="800" /> <!-- Opcional, ajuda no carregamento -->
-    <meta property="og:image:height" content="800" /> <!-- Opcional -->
+    <meta
+      property="og:description"
+      content="Encontre as melhores ofertas de viagens. Compare aluguel de veículos, pacotes nacionais, internacionais e equipamentos essenciais para sua aventura."
+    />
+<meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="800" />
     <meta property="og:locale" content="pt_BR" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Meu Destino - Guia de Viagens, Aluguel de Carros e Pacotes" />
-    <meta name="twitter:description" content="Encontre as melhores ofertas de viagens. Compare aluguel de veículos, pacotes nacionais, internacionais e equipamentos essenciais para sua aventura." />
-    <!-- URL ABSOLUTA para a imagem aparecer no Twitter/X -->
-    <meta name="twitter:image" content="https://guiameudestino.com.br/assets/logogoogle.webp" />
+<meta name="twitter:title" content="Meu Destino - Guia de Viagens, Aluguel de Carros e Pacotes" />
+    <meta
+      name="twitter:description"
+      content="Encontre as melhores ofertas de viagens. Compare aluguel de veículos, pacotes nacionais, internacionais e equipamentos essenciais para sua aventura."
+    />
+<!-- Stay22 carregado de forma não-bloqueante após o load inicial -->
     <script>
-  (function (s, t, a, y, twenty, two) {
-    s.Stay22 = s.Stay22 || {};
-    s.Stay22.params = { lmaID: '6af206a65646a6eed8bc33f3' };
-    twenty = t.createElement(a);
-    two = t.getElementsByTagName(a)[0];
-    twenty.async = 1;
-    twenty.src = y;
-    two.parentNode.insertBefore(twenty, two);
-  })(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');
-</script>
-
-    
-  
+      window.addEventListener('load', function () {
+        var loadStay22 = function () {
+          window.Stay22 = window.Stay22 || {};
+          window.Stay22.params = { lmaID: '6af206a65646a6eed8bc33f3' };
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://lma.stay22.com/letmeallez.js';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(loadStay22, { timeout: 2500 });
+        } else {
+          window.setTimeout(loadStay22, 1200);
+        }
+      });
+    </script>
   </head>
 
   <body>
@@ -53,3 +66,4 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

@@ -21,7 +21,7 @@ export function ErrorPage() {
   return (
     <>
       <Helmet>
-        <title>Erro | Blog de Viagens</title>
+        <title>Erro | Meu Destino</title>
       </Helmet>
       <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-12 text-center">
         <h1 className="text-2xl font-bold text-slate-900">Ops! Algo deu errado</h1>

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { useSearchParams } from 'react-router-dom';
 import { DestinationFilters } from '../components/products/DestinationFilters';
 import { ProductGrid } from '../components/products/ProductGrid';
 import { Container } from '../components/ui/Container';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
-import { PageLoader } from '../components/ui/Spinner';
+import { ProductGridSkeleton } from '../components/common/Skeletons';
 import { Pagination } from '../components/common/Pagination';
 import {
   useNicheProductCategories,
@@ -14,7 +14,7 @@ import {
 } from '../hooks/useProducts';
 import type { ListProductsParams } from '../types/product';
 import { getCategoryTreeIds } from '../lib/categoryTree';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema } from '../lib/seo';
 import { DynamicWidget } from '../components/widgets/DynamicWidget';
 import { useLocations } from '../hooks/useLocations';
 
@@ -88,30 +88,31 @@ export function VehiclesPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Aluguel de Carros e Veículos para Viagem | Meu Destino</title>
-        <meta
-          name="description"
-          content="Encontre carros para alugar nas melhores locadoras do Brasil e do mundo. Compare preços de SUVs, sedans e carros econômicos com nossos parceiros."
-        />
-        <link rel="canonical" href={canonicalUrl('/veiculos')} />
-      </Helmet>
+      <SeoMeta
+        title="Aluguel de Carros e Veículos para Viagem | Meu Destino"
+        description="Encontre carros para alugar nas melhores locadoras do Brasil e do mundo. Compare preços de SUVs, sedans e carros econômicos com nossos parceiros."
+        path="/aluguel-de-veiculos"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Início', path: '/' },
+          { name: 'Aluguel de Veículos', path: '/aluguel-de-veiculos' },
+        ])}
+      />
 
-      <section className="bg-gradient-to-br from-[#073b3e] via-[#0d5556] to-[#18736c] text-white">
-        <Container className="py-12 sm:py-16">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-teal-100">
+      <section className="border-b border-slate-200/80 bg-[var(--color-bg-warm)]">
+        <Container className="py-10 sm:py-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
             Liberdade para explorar
           </p>
-          <h1 className="max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="mt-2 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             Encontre o veículo ideal para sua viagem
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
             Compare ofertas de aluguel nas maiores locadoras através dos nossos parceiros.
           </p>
         </Container>
       </section>
 
-      <Container className="px-2 py-8 sm:px-4 sm:py-10 lg:px-8">
+      <Container className="py-8 sm:py-10">
         <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <DestinationFilters
           pageType="vehicle"
@@ -149,7 +150,7 @@ export function VehiclesPage() {
         </div>
 
         {products.isLoading ? (
-          <PageLoader />
+          <ProductGridSkeleton count={6} />
         ) : products.isError ? (
           <ErrorState
             message="Não foi possível carregar os veículos."

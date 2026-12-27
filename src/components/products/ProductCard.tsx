@@ -1,22 +1,11 @@
 import { Link } from 'react-router-dom';
-import {
-  AirVent,
-  Briefcase,
-  Cog,
-  ExternalLink,
-  MapPin,
-  Sparkles,
-  Users,
-} from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import { formatPrice } from '../../lib/format';
+import { trackAffiliateClick } from '../../lib/affiliate';
 import type { Product } from '../../types/product';
 import { Card } from '../ui/Card';
+import { SafeImage } from '../common/SafeImage';
 
-// Camada de apresentação unificada de card de produto (veículos, viagens,
-// equipamentos). Estrutura padrão:
-//   imagem (h-48, w-full) → header (título + localização) →
-//   specs (metadata JSON, só veículos) → footer (preço + CTA laranja).
-// O rodapé usa container queries para reagir à largura do card, não à tela.
 function asText(value: unknown): string {
   if (typeof value === 'string') return value.trim();
   if (typeof value === 'number') return String(value);
@@ -35,140 +24,133 @@ export function ProductCard({ product }: { product: Product }) {
   const arCondicionado = Boolean(meta.ar_condicionado ?? meta.air_conditioning);
   const lugares = meta.lugares ?? meta.seats ?? meta.assentos;
 
-  // Especificações exibidas no grid (só quando existirem nos dados).
-  const specs: { icon: typeof Cog; label: string }[] = [];
+  const specs: string[] = [];
   if (transmissao) {
-    specs.push({
-      icon: Cog,
-      label: transmissao.charAt(0).toUpperCase() + transmissao.slice(1).toLowerCase(),
-    });
+    specs.push(transmissao.charAt(0).toUpperCase() + transmissao.slice(1).toLowerCase());
   }
   if (lugares !== undefined && lugares !== null && asText(lugares) !== '') {
-    specs.push({ icon: Users, label: `${lugares} lugares` });
+    specs.push(`${lugares} lugares`);
   }
   if (portas !== undefined && portas !== null && asText(portas) !== '') {
-    specs.push({ icon: Briefcase, label: `${portas} portas` });
+    specs.push(`${portas} portas`);
   }
   if (arCondicionado) {
-    specs.push({ icon: AirVent, label: 'A/C' });
+    specs.push('A/C');
   }
 
   const ctaLabel = isVehicle ? 'Alugar agora' : 'Ver oferta';
+  const ctaClass =
+    'inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] @xs:w-auto';
 
   return (
-    <Card className="group relative flex h-full w-full @container flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:border-slate-200 hover:shadow-md">
-      {/* Imagem — topo, w-full, altura fixa para alinhamento entre cards.
-          `object-contain` + fundo neutro: o produto aparece 100% completo,
-          centralizado e sem cortes/zoom. */}
-      <div className="relative bg-gray-50">
-        {cover ? (
-          <Link to={`/produto/${product.slug}`} aria-label={`Ver detalhes de ${product.nome}`}>
-            <img
-              src={cover}
-              alt={
-                image?.alt?.trim() ||
-                `Imagem de ${product.nome}${partner ? ` - oferta de ${partner.nome}` : ''}`
-              }
-              loading="lazy"
-              decoding="async"
-              className="h-48 w-full object-contain"
-            />
-          </Link>
-        ) : (
-          <div className="flex h-48 w-full items-center justify-center bg-slate-50 text-sm text-slate-400">
-            Sem imagem
-          </div>
-        )}
+    <Card className="group relative flex h-full w-full @container flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-none transition-colors duration-300 hover:border-[#087e83]/30 hover:shadow-none">
+      <div className="relative overflow-hidden bg-[#fafafa]">
+        <Link
+          to={`/produto/${product.slug}`}
+          aria-label={`Ver detalhes de ${product.nome}`}
+          className="block"
+        >
+          <SafeImage
+            src={cover}
+            alt={
+              image?.alt?.trim() ||
+              `Imagem de ${product.nome}${partner ? ` - oferta de ${partner.nome}` : ''}`
+            }
+            loading="lazy"
+            decoding="async"
+            className="aspect-[4/3] w-full bg-[#fafafa] object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
+            fallbackLabel="Sem imagem"
+          />
+        </Link>
 
-        {/* Badge de destaque */}
         {product.featured ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-[var(--color-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)]">
             Destaque
           </span>
         ) : null}
 
-        {/* Logo do parceiro */}
         {partner?.logo_url ? (
-          <img
+          <SafeImage
             src={partner.logo_url}
             alt={`Logo ${partner.nome}`}
             loading="lazy"
             decoding="async"
-            className="absolute right-3 top-3 z-10 h-8 w-auto max-w-[96px] rounded-lg bg-white/90 p-1 object-contain shadow-sm sm:h-10"
+            className="absolute right-3 top-3 z-10 h-6 max-h-6 w-auto max-w-[88px] rounded-md bg-white/95 p-0.5 object-contain ring-1 ring-slate-100"
           />
         ) : null}
       </div>
 
-      {/* Header — título + localização */}
       <div className="flex flex-col gap-1.5 px-4 pt-4 sm:px-5">
+        {partner?.nome ? (
+          <span className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+            {partner.nome}
+          </span>
+        ) : null}
         <Link
           to={`/produto/${product.slug}`}
-          className="line-clamp-2 min-h-[2lh] text-lg font-bold leading-snug text-[var(--color-text)] hover:text-[var(--color-primary)]"
+          className="font-heading line-clamp-2 text-base font-bold leading-snug text-[var(--color-text)] transition-colors hover:text-[var(--color-primary)] sm:text-[17px]"
         >
           {product.nome}
         </Link>
         {product.location?.nome ? (
-          <span className="inline-flex items-center gap-1 text-sm text-slate-500">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
             {product.location.nome}
           </span>
         ) : null}
-        {partner && !partner.logo_url ? (
-          <span className="text-xs font-medium text-slate-400">{partner.nome}</span>
+        {isVehicle && specs.length > 0 ? (
+          <p className="text-xs leading-relaxed text-slate-500">{specs.join(' · ')}</p>
         ) : null}
       </div>
 
-      {/* Grid de especificações (metadata) — só para veículos com dados */}
-      {isVehicle && specs.length > 0 ? (
-        <div className="grid grid-cols-3 gap-2 px-4 py-3 sm:px-5">
-          {specs.slice(0, 6).map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2 text-center"
-            >
-              <Icon className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              <span className="text-xs font-medium text-slate-600">{label}</span>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      {/* Em telas estreitas, preço e CTA ficam em linhas separadas para não
-          competir pela largura. Em telas maiores voltam para a mesma linha. */}
-      <div className="mt-auto flex flex-col items-stretch gap-2 border-t border-gray-200 px-4 py-3.5 @xs:flex-row @xs:items-center @xs:justify-between @xs:px-5">
-        {product.preco !== null ? (
-          <div className="flex min-w-0 items-baseline gap-0.5">
-            <span className="whitespace-nowrap text-lg font-bold text-slate-900">
-              {formatPrice(product.preco)}
-            </span>
-            {product.price_unit ? (
-              <span className="truncate text-xs font-medium text-slate-400">
-                /{product.price_unit.replace(/^por\s+/i, '')}
+      <div className="mt-auto flex flex-col gap-2.5 px-4 py-4 sm:px-5">
+        <div className="flex flex-col items-stretch gap-2.5 @xs:flex-row @xs:items-center @xs:justify-between">
+          {product.preco !== null ? (
+            <div className="flex min-w-0 flex-col">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                A partir de
               </span>
-            ) : null}
-          </div>
-        ) : (
-          <span className="text-sm font-medium text-slate-400">Consulte</span>
-        )}
+              <div className="flex min-w-0 items-baseline gap-0.5">
+                <span className="font-heading whitespace-nowrap text-[20px] font-bold text-slate-900">
+                  {formatPrice(product.preco)}
+                </span>
+                {product.price_unit ? (
+                  <span className="truncate text-xs font-medium text-slate-500">
+                    /{product.price_unit.replace(/^por\s+/i, '')}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <span className="text-sm font-semibold text-slate-600">Consulte o parceiro</span>
+          )}
+
+          {product.affiliate_url ? (
+            <a
+              href={product.affiliate_url}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              onClick={() => trackAffiliateClick(product, 'product_card')}
+              className={ctaClass}
+            >
+              {ctaLabel}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          ) : (
+            <Link to={`/produto/${product.slug}`} className={ctaClass}>
+              {ctaLabel}
+            </Link>
+          )}
+        </div>
+
         {product.affiliate_url ? (
-          <a
-            href={product.affiliate_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-orange-600 @xs:w-auto"
-          >
-            {ctaLabel}
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
-        ) : (
           <Link
             to={`/produto/${product.slug}`}
-            className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-orange-600 @xs:w-auto"
+            className="text-center text-xs font-medium text-slate-500 transition-colors hover:text-[var(--color-primary)] @xs:text-left"
           >
-            {ctaLabel}
+            Ver detalhes da oferta →
           </Link>
-        )}
+        ) : null}
       </div>
     </Card>
   );

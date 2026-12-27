@@ -1,11 +1,11 @@
-﻿import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { blogApi } from '../api/blog';
 import type { ListBlogPostsParams } from '../types/blog';
 import { listCategoryTreeItems } from '../lib/categoryTree';
 
 /**
- * Hooks do domÃ­nio blog. Todas as queries sÃ£o anÃ´nimas â€” o backend
- * filtra automaticamente para `status='published'` quando nÃ£o hÃ¡ JWT.
+ * Hooks do domínio blog. Todas as queries são anônimas — o backend
+ * filtra automaticamente para status='published' quando não há JWT.
  */
 export function usePosts(params: ListBlogPostsParams = {}) {
   return useQuery({
@@ -21,14 +21,19 @@ export function usePostsForCategoryTree(
 ) {
   return useQuery({
     queryKey: ['blog', 'posts', params, 'category-tree', categoryIds],
-    queryFn: () =>
-      categoryIds.length
-        ? listCategoryTreeItems(
-            (requestParams) => blogApi.listPosts(requestParams),
-            params,
-            categoryIds,
-          )
-        : blogApi.listPosts(params),
+    queryFn: () => {
+      if (categoryIds.length === 0) {
+        return blogApi.listPosts(params);
+      }
+      if (categoryIds.length === 1) {
+        return blogApi.listPosts({ ...params, category: categoryIds[0] });
+      }
+      return listCategoryTreeItems(
+        (requestParams) => blogApi.listPosts(requestParams),
+        params,
+        categoryIds,
+      );
+    },
     placeholderData: keepPreviousData,
   });
 }

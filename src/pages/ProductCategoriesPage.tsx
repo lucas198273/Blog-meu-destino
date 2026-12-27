@@ -1,13 +1,15 @@
-import { Helmet } from 'react-helmet-async';
+import { useState } from 'react';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { ArrowRight, Tag } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorState } from '../components/common/ErrorState';
 import { Container } from '../components/ui/Container';
-import { PageLoader } from '../components/ui/Spinner';
+import { CategoryGridSkeleton } from '../components/common/Skeletons';
 import { useNicheProductCategories, useProducts } from '../hooks/useProducts';
-import { ProductCarousel } from '../components/products/ProductCarousel';
+import { ProductCard } from '../components/products/ProductCard';
+import { AFFILIATE_DISCLOSURE } from '../lib/affiliate';
 import type { ProductCategory, ProductNiche } from '../types/product';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema } from '../lib/seo';
 
 function ProductCategoryCard({
   category,
@@ -90,14 +92,15 @@ export function ProductCategoriesPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Categorias de produtos | Meu Destino</title>
-        <meta
-          name="description"
-          content="Encontre produtos, equipamentos e ofertas por categoria."
-        />
-        <link rel="canonical" href={canonicalUrl('/categorias')} />
-      </Helmet>
+      <SeoMeta
+        title="Categorias de produtos | Meu Destino"
+        description="Explore categorias de pacotes de viagem, aluguel de veículos e equipamentos selecionados pelo Meu Destino."
+        path="/categorias"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Início', path: '/' },
+          { name: 'Categorias', path: '/categorias' },
+        ])}
+      />
       <Container className="py-10 sm:py-14">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">
           Encontre sua próxima oferta
@@ -128,7 +131,7 @@ export function ProductCategoriesPage() {
           </select>
         </label>
         {categories.isLoading ? (
-          <PageLoader />
+          <CategoryGridSkeleton count={6} />
         ) : categories.isError ? (
           <ErrorState
             message="Não foi possível carregar as categorias de produtos."
@@ -149,12 +152,87 @@ export function ProductCategoriesPage() {
         )}
 
         {/* Catálogo completo por nicho, um carrossel horizontal por nicho. */}
-        <div className="mt-14 space-y-12">
-          <ProductCarousel niche="veiculos" limit={8} />
-          <ProductCarousel niche="viagens" limit={8} />
-          <ProductCarousel niche="equipamentos" limit={8} />
-        </div>
+        <CategoriesCurationTabs />
       </Container>
     </>
+  );
+}
+
+const CATEGORY_CURATION_TABS: Array<{ niche: ProductNiche; label: string; to: string }> = [
+  { niche: 'viagens', label: 'Pacotes', to: '/pacotes-de-viagem' },
+  { niche: 'veiculos', label: 'Veículos', to: '/veiculos' },
+  { niche: 'equipamentos', label: 'Equipamentos', to: '/equipamentos' },
+];
+
+function CategoriesCurationTabs() {
+  const [activeNiche, setActiveNiche] = useState<ProductNiche>('viagens');
+  const query = useProducts({
+    niche: activeNiche,
+    page: 1,
+    limit: 3,
+    sort: 'display_order',
+  });
+  const activeTab = CATEGORY_CURATION_TABS.find((t) => t.niche === activeNiche)!;
+  const items = (query.data?.items ?? []).slice(0, 3);
+
+  return (
+    <section
+      aria-labelledby="categories-curation-heading"
+      className="mt-14 rounded-2xl border border-slate-200/80 bg-[var(--color-surface-tint)] p-6 sm:p-8"
+    >
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
+            Curadoria do editor
+          </p>
+          <h2
+            id="categories-curation-heading"
+            className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl"
+          >
+            Destaques por nicho
+          </h2>
+        </div>
+        <Link
+          to={activeTab.to}
+          className="text-sm font-semibold text-[var(--color-primary)] hover:underline"
+        >
+          Ver todos →
+        </Link>
+      </div>
+
+      <div role="tablist" aria-label="Nichos em destaque" className="mb-6 flex flex-wrap gap-2">
+        {CATEGORY_CURATION_TABS.map((tab) => {
+          const isActive = tab.niche === activeNiche;
+          return (
+            <button
+              key={tab.niche}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveNiche(tab.niche)}
+              className={
+                isActive
+                  ? 'inline-flex h-10 items-center rounded-full border border-[#087e83] bg-teal-50 px-4 text-sm font-semibold text-teal-900'
+                  : 'inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:border-[#087e83]/40 hover:text-teal-900'
+              }
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {items.length > 0 ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      ) : null}
+
+      <p className="mt-5 text-xs leading-relaxed text-slate-500">
+        {AFFILIATE_DISCLOSURE}
+      </p>
+    </section>
   );
 }

@@ -1,15 +1,22 @@
-
 import type { BlogPostSummary } from '../../types/blog';
 import { PostCard } from './PostCard';
 import { HorizontalCarousel } from '../common/HorizontalCarousel';
 
+interface PostListProps {
+  posts: BlogPostSummary[];
+  layout?: 'grid' | 'carousel';
+  categories?: Array<{ id: string; nome: string }>;
+}
+
 export function PostList({
   posts,
   layout = 'grid',
-}: {
-  posts: BlogPostSummary[];
-  layout?: 'grid' | 'carousel';
-}) {
+  categories,
+}: PostListProps) {
+  const categoryMap = categories
+    ? new Map(categories.map((cat) => [cat.id, cat.nome]))
+    : null;
+
   const items = posts.map((post) => (
     <div
       key={post.id}
@@ -19,7 +26,14 @@ export function PostList({
           : 'min-w-0'
       }
     >
-      <PostCard post={post} />
+      <PostCard
+        post={post}
+        categoryName={
+          post.category_id && categoryMap
+            ? categoryMap.get(post.category_id)
+            : undefined
+        }
+      />
     </div>
   ));
 

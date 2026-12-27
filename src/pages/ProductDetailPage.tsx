@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SeoMeta } from '../components/common/SeoMeta';
 import { ExternalLink, ImageOff, MapPin, Tag } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState } from '../components/common/ErrorState';
 import { ProductGrid } from '../components/products/ProductGrid';
 import { Container } from '../components/ui/Container';
-import { PageLoader } from '../components/ui/Spinner';
+import { ProductDetailSkeleton } from '../components/common/Skeletons';
+import { AFFILIATE_DISCLOSURE, trackAffiliateClick } from '../lib/affiliate';
 import { useProduct, useRelatedProducts } from '../hooks/useProducts';
 import { trackEvent } from '../lib/analytics';
 import { formatPrice } from '../lib/format';
 import type { ProductNiche } from '../types/product';
-import { canonicalUrl } from '../lib/seo';
+import { buildBreadcrumbSchema, buildProductSchema } from '../lib/seo';
 
 const metadataLabels: Record<ProductNiche, Record<string, string>> = {
   veiculos: {
@@ -88,7 +89,7 @@ export function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState(0);
   const related = useRelatedProducts(data?.niche);
 
-  if (product.isLoading) return <PageLoader />;
+  if (product.isLoading) return <ProductDetailSkeleton />;
   if (product.isError || !data) {
     return (
       <Container className="py-12">
@@ -112,13 +113,13 @@ export function ProductDetailPage() {
   const affiliateUrl = safeExternalUrl(data.affiliate_url);
   const partnerUrl = safeExternalUrl(partner?.website_url);
 
-  function openOffer() {
-    if (!affiliateUrl) return;
+  function handleAffiliateClick() {
+    if (!data || !affiliateUrl) return;
     trackEvent('click_affiliate', {
-      product_id: data?.id,
+      product_id: data.id,
       partner_name: partner?.nome ?? '',
     });
-    window.open(affiliateUrl, '_blank', 'noopener,noreferrer');
+    trackAffiliateClick(data, 'product_detail');
   }
 
   const relatedProducts = (related.data?.items ?? []).filter(
@@ -127,14 +128,39 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{data.meta_title ?? `${data.nome} | Meu Destino`}</title>
-        <meta
-          name="description"
-          content={data.meta_description ?? data.descricao ?? `Conheça ${data.nome} e compare esta oferta com nossos parceiros.`}
-        />
-        <link rel="canonical" href={canonicalUrl(`/produto/${data.slug}`)} />
-      </Helmet>
+      <SeoMeta
+        title={data.meta_title ?? `${data.nome} | Meu Destino`}
+        description={
+          data.meta_description ??
+          data.descricao ??
+          `Conheça ${data.nome} e compare esta oferta com nossos parceiros.`
+        }
+        path={`/produto/${data.slug}`}
+        image={activeImage?.url}
+        imageAlt={activeImage?.alt?.trim() || data.nome}
+        type="product"
+        jsonLd={[
+          buildProductSchema(data, `/produto/${data.slug}`),
+          buildBreadcrumbSchema([
+            { name: 'Início', path: '/' },
+            {
+              name:
+                data.niche === 'veiculos'
+                  ? 'Veículos'
+                  : data.niche === 'equipamentos'
+                    ? 'Equipamentos'
+                    : 'Pacotes de Viagem',
+              path:
+                data.niche === 'veiculos'
+                  ? '/veiculos'
+                  : data.niche === 'equipamentos'
+                    ? '/equipamentos'
+                    : '/pacotes-de-viagem',
+            },
+            { name: data.nome, path: `/produto/${data.slug}` },
+          ]),
+        ]}
+      />
 
       <Container className="py-8 sm:py-12">
         <Link
@@ -146,14 +172,14 @@ export function ProductDetailPage() {
 
         <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] md:gap-8 lg:gap-12">
           <section aria-label="Galeria de imagens" className="min-w-0">
-            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-slate-100">
+            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-[#fafafa] p-3">
               {activeImage?.url ? (
                 <img
                   src={activeImage.url}
                   alt={activeImage.alt?.trim() || `Imagem de ${data.nome}`}
-                  fetchPriority="high"
+                  {...({ fetchpriority: 'high' } as Record<string, string>)}
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-slate-400">
@@ -258,20 +284,31 @@ export function ProductDetailPage() {
                     {data.location.nome}
                   </>
                 ) : (
-                  'Produto Digital / Acesso Imediato'
+                  'Oferta selecionada de parceiro'
                 )}
               </span>
-              <button
-                type="button"
-                onClick={openOffer}
-                disabled={!affiliateUrl}
-                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 text-sm font-bold text-white transition-colors hover:bg-[var(--color-accent-dark)] disabled:cursor-not-allowed disabled:bg-slate-300"
-              >
-                {affiliateUrl ? 'Ver Oferta no Parceiro' : 'Oferta indisponível'}
-                {affiliateUrl ? <ExternalLink className="h-4 w-4" aria-hidden="true" /> : null}
-              </button>
+              {affiliateUrl ? (
+                <a
+                  href={affiliateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  onClick={handleAffiliateClick}
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-dark)]"
+                >
+                  Ver Oferta no Parceiro
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-slate-300 px-5 text-sm font-bold text-white"
+                >
+                  Oferta indisponível
+                </button>
+              )}
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                Você será redirecionado para o site do nosso parceiro para concluir sua reserva ou compra com segurança.
+                {AFFILIATE_DISCLOSURE}
               </p>
             </div>
           </section>

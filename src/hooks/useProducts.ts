@@ -39,6 +39,7 @@ export function useProduct(idOrSlug: string) {
     queryKey: ['products', 'detail', idOrSlug],
     queryFn: () => productsApi.getProduct(idOrSlug),
     enabled: idOrSlug !== '',
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -46,6 +47,7 @@ export function useProductCategories() {
   return useQuery({
     queryKey: ['products', 'categories'],
     queryFn: () => productsApi.listCategories(),
+    staleTime: 10 * 60_000,
   });
 }
 
@@ -53,6 +55,7 @@ export function useNicheProductCategories(niche?: ProductNiche) {
   return useQuery({
     queryKey: ['products', 'categories', niche],
     queryFn: () => productsApi.listNicheCategories(niche),
+    staleTime: 10 * 60_000,
   });
 }
 
@@ -61,5 +64,6 @@ export function useRelatedProducts(niche: ProductNiche | undefined) {
     queryKey: ['products', 'related', niche],
     queryFn: () => productsApi.listProducts({ niche, page: 1, limit: 5 }),
     enabled: niche !== undefined,
+    staleTime: 5 * 60_000,
   });
 }

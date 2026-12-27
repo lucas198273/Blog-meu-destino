@@ -1,6 +1,5 @@
-import { cn } from '../../lib/cn';
+﻿import { cn } from '../../lib/cn';
 
-/** Shape mínimo aceito pelas pills: serve BlogCategory e ProductCategory. */
 export interface PillCategory {
   id: string;
   nome: string;
@@ -12,16 +11,10 @@ interface CategoryPillsProps {
   activeSlug: string | null;
   onSelect: (slug: string | null) => void;
   loading?: boolean;
-  /** Texto de acessibilidade do grupo. Default: "Filtrar por categoria". */
   ariaLabel?: string;
-  /** Rótulo da pill de "sem filtro". Default: "Todas". */
   allLabel?: string;
 }
 
-/**
- * Pills de categoria com scroll horizontal em mobile.
- * Primeira pill "Todas" (slug = null). Reutilizada por blog e cursos.
- */
 export function CategoryPills({
   categories,
   activeSlug,
@@ -41,20 +34,11 @@ export function CategoryPills({
       className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0"
     >
       <div className="flex min-w-max gap-2.5">
-        <Pill
-          active={activeSlug === null}
-          aria-pressed={activeSlug === null}
-          onClick={() => onSelect(null)}
-        >
+        <Pill active={activeSlug === null} onClick={() => onSelect(null)}>
           {allLabel}
         </Pill>
         {categories.map((cat) => (
-          <Pill
-            key={cat.id}
-            active={activeSlug === cat.slug}
-            aria-pressed={activeSlug === cat.slug}
-            onClick={() => onSelect(cat.slug)}
-          >
+          <Pill key={cat.id} active={activeSlug === cat.slug} onClick={() => onSelect(cat.slug)}>
             {cat.nome}
           </Pill>
         ))}
@@ -63,27 +47,17 @@ export function CategoryPills({
   );
 }
 
-function Pill({
-  active,
-  'aria-pressed': ariaPressed,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  'aria-pressed': boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
-      aria-pressed={ariaPressed}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-all duration-200',
+        'inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
         active
-          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
-          : 'border-slate-200 bg-white text-slate-600 hover:border-[var(--color-accent)]/40 hover:bg-[#F5F7F5] hover:text-[#222222]',
+          ? 'border-[var(--color-primary)] bg-[#f4fafb] text-[#065f63]'
+          : 'border-slate-200 bg-white text-slate-600 hover:border-[#087e83]/30 hover:text-[var(--color-primary)]',
       )}
     >
       {children}
@@ -95,10 +69,7 @@ function CategoryPillsSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div className="flex min-w-max gap-2.5" aria-label={ariaLabel} role="status">
       {['w-16', 'w-24', 'w-20', 'w-28', 'w-24'].map((w, i) => (
-        <div
-          key={i}
-          className={cn('h-8 animate-pulse rounded-full bg-slate-200', w)}
-        />
+        <div key={i} className={cn('h-10 animate-pulse rounded-full bg-slate-200', w)} />
       ))}
     </div>
   );
