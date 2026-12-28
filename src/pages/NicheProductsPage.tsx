@@ -264,6 +264,9 @@ export function NicheProductsPage({ niche }: { niche: ProductNiche }) {
             locationId={selectedLocationId}
           />
         ) : null}
+        {niche === 'equipamentos' ? (
+          <DynamicWidget niche="equipamentos" locationId={null} />
+        ) : null}
           </section>
         </div>
       </Container>

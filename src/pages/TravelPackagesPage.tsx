@@ -18,6 +18,8 @@ import {
 import type { ListProductsParams } from '../types/product';
 import { getCategoryTreeIds } from '../lib/categoryTree';
 import { buildBreadcrumbSchema } from '../lib/seo';
+import { DynamicWidget } from '../components/widgets/DynamicWidget';
+import { useLocations } from '../hooks/useLocations';
 
 const PAGE_SIZE = 12;
 
@@ -50,6 +52,10 @@ export function TravelPackagesPage() {
     [partner, page, location],
   );
   const packages = useProductsForCategoryTree(params, categoryIds);
+  // Widget de afiliado: o filtro trabalha com slug, /api/widgets/resolve espera o UUID.
+  const locations = useLocations();
+  const selectedLocationId =
+    (Array.isArray(locations.data) ? locations.data : []).find((item) => item.slug === location)?.id ?? null;
   const meta = packages.data?.meta;
 
   function updateParams(changes: Record<string, string | null>) {
@@ -166,6 +172,7 @@ export function TravelPackagesPage() {
               description="Confira outra região ou volte em breve para novas ofertas."
             />
           )}
+          <DynamicWidget niche="pacotes-viagem" locationId={selectedLocationId} />
           </div>
           </div>
         </section>

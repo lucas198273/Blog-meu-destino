@@ -26,6 +26,8 @@ import { RecentPostsList } from '../components/blog/RecentPostsList';
 import { RelatedProductsSection } from '../components/blog/RelatedProductsSection';
 import { buildBlogPostingSchema, buildBreadcrumbSchema } from '../lib/seo';
 import { LocationBadge } from '../components/common/LocationBadge';
+import { DynamicWidget } from '../components/widgets/DynamicWidget';
+import { resolvePostWidgetNiche } from '../lib/postWidgetNiche';
 
 /** Estima tempo de leitura a partir do HTML do conteúdo (200 wpm). */
 function estimateReadingMinutes(html: string): number {
@@ -246,6 +248,17 @@ export function BlogPostPage() {
                 prose-a:font-medium prose-a:text-[var(--color-primary)] prose-a:underline-offset-2 hover:prose-a:text-[var(--color-primary-dark)]
                 prose-strong:text-slate-900"
               dangerouslySetInnerHTML={{ __html: data.content }}
+            />
+
+            {/* Widget de parceiro contextual (após o corpo do artigo, sem interromper a leitura) */}
+            <DynamicWidget
+              niche={resolvePostWidgetNiche({
+                slug: data.slug,
+                title: data.title,
+                category: activeCategory?.nome,
+              })}
+              locationId={data.location_id}
+              className="mt-12"
             />
 
             {/* Curadoria do editor */}

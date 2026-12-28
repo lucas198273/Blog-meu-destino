@@ -7,12 +7,44 @@ interface DynamicWidgetProps {
   niche: string;
   /** ID da localização selecionada no filtro (null = global). */
   locationId?: string | null;
+  /** Classes extras no <section> externo (ex.: espaçamento da página). */
+  className?: string;
 }
+
+/** Título/rótulo discreto por nicho. `aluguel-veiculos` mantém o texto original. */
+const NICHE_COPY: Record<string, { label: string; title: string }> = {
+  'aluguel-veiculos': {
+    label: 'Mais opções de aluguel de veículos',
+    title: 'Compare opções de aluguel',
+  },
+  'pacotes-viagem': {
+    label: 'Busca de voos',
+    title: 'Encontre voos para a sua viagem',
+  },
+  'passeios-atracoes': {
+    label: 'Passeios e atrações',
+    title: 'Passeios e atrações populares',
+  },
+  equipamentos: {
+    label: 'Internet no exterior com eSIM',
+    title: 'Internet no exterior: encontre um eSIM',
+  },
+  destinos: {
+    label: 'Transfer do aeroporto',
+    title: 'Reserve seu transfer do aeroporto',
+  },
+};
+
+const DEFAULT_COPY = {
+  label: 'Ofertas de parceiros',
+  title: 'Opções de parceiros para a sua viagem',
+};
 
 /**
  * Renderiza o widget de afiliado resolvido pelo backend para o par
  * (nicho, localização). O `codigo_script` chega como HTML string
- * (`<div><script .../></div>`), então usamos DOMParser + refs:
+ * (`<div><script .../></div>` ou só `<script async src="https://tpemb.com/content?...">`),
+ * então usamos DOMParser + refs:
  * o React não executa tags <script> via innerHTML/dangerouslySetInnerHTML,
  * mas elementos criados via document.createElement('script') e inseridos
  * no DOM executam normalmente.
@@ -29,7 +61,7 @@ interface DynamicWidgetProps {
  * Em qualquer falha da API o componente também não renderiza nada —
  * o widget é um complemento e jamais deve quebrar a página pública.
  */
-export function DynamicWidget({ niche, locationId }: DynamicWidgetProps) {
+export function DynamicWidget({ niche, locationId, className }: DynamicWidgetProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [widget, setWidget] = useState<ResolvedWidget | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -67,6 +99,10 @@ export function DynamicWidget({ niche, locationId }: DynamicWidgetProps) {
       if (cancelled) return;
       const container = targetContainer;
       if (!container) return;
+
+      // Começa sempre de um container vazio: evita duplicar o widget quando
+      // o efeito roda de novo (React StrictMode em dev, troca de nicho).
+      container.textContent = '';
 
       const parsed = new DOMParser().parseFromString(widget.codigo_script, 'text/html');
       const frag = document.createDocumentFragment();
@@ -123,10 +159,15 @@ export function DynamicWidget({ niche, locationId }: DynamicWidgetProps) {
     };
   }, [status, widget]);
 
+  const copy = NICHE_COPY[niche] ?? DEFAULT_COPY;
+  const sectionClass = ['mx-auto mt-10 w-full min-w-0 max-w-5xl', className]
+    .filter(Boolean)
+    .join(' ');
+
   // data: null, erro ou sem codigo_script → não renderiza nada.
   if (status === 'loading' || status === 'idle') {
     return (
-      <section aria-hidden="true" className="mx-auto mt-10 w-full max-w-5xl">
+      <section aria-hidden="true" className={sectionClass}>
         <div className="h-24 w-full animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
       </section>
     );
@@ -134,15 +175,19 @@ export function DynamicWidget({ niche, locationId }: DynamicWidgetProps) {
   if (status === 'error' || !widget || !widget.codigo_script) return null;
   return (
     <section
-      aria-label="Mais opções de aluguel de veículos"
-      className="mx-auto mt-10 w-full max-w-5xl"
+      aria-label={copy.label}
+      className={sectionClass}
       data-widget-provider={widget.provider}
+      data-widget-niche={niche}
     >
       <h2 className="mb-3 text-lg font-semibold text-slate-900">
-        Compare opções de aluguel
+        {copy.title}
       </h2>
-      <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:p-3">
-        <div ref={containerRef} className="w-full [&_iframe]:block [&_iframe]:w-full [&_iframe]:max-w-full" />
+      <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:p-3">
+        <div
+          ref={containerRef}
+          className="w-full min-w-0 max-w-full [&_iframe]:block [&_iframe]:max-w-full [&_iframe]:w-full"
+        />
       </div>
     </section>
   );
