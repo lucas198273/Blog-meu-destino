@@ -104,10 +104,18 @@ export function DynamicWidget({ niche, locationId, className }: DynamicWidgetPro
       // o efeito roda de novo (React StrictMode em dev, troca de nicho).
       container.textContent = '';
 
-      const parsed = new DOMParser().parseFromString(widget.codigo_script, 'text/html');
+      // DOMParser (HTML5): um <script> solto no início do fragmento (caso dos
+      // embeds da Travelpayouts, <script async src="https://tpemb.com/content?...">)
+      // vai para doc.head, não para doc.body. Embrulhar em <div> força o conteúdo
+      // inteiro para dentro do body, preservando a ordem original.
+      const parsed = new DOMParser().parseFromString(
+        '<div>' + widget.codigo_script + '</div>',
+        'text/html',
+      );
+      const parsedRoot = parsed.body.firstElementChild ?? parsed.body;
       const frag = document.createDocumentFragment();
       const compactDiscoverCars = widget.provider.toLowerCase() === 'discovercars';
-      parsed.body.childNodes.forEach((node) => {
+      parsedRoot.childNodes.forEach((node) => {
         frag.appendChild(document.importNode(node, true));
       });
       container.appendChild(frag);
