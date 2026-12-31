@@ -61,6 +61,9 @@ export function Footer() {
               <Link to="/pacotes-de-viagem" className="w-fit text-sm text-slate-500 transition-colors hover:text-[var(--color-primary)]">
                 Pacotes de viagem
               </Link>
+              <Link to="/materiais-gratuitos" className="w-fit text-sm text-slate-500 transition-colors hover:text-[var(--color-primary)]">
+                Materiais gratuitos
+              </Link>
               <Link to="/sobre" className="w-fit text-sm text-slate-500 transition-colors hover:text-[var(--color-primary)]">
                 Sobre
               </Link>

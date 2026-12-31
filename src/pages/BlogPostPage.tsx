@@ -1,17 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SeoMeta } from '../components/common/SeoMeta';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowRight,
-  Calendar,
-  Car,
-  Check,
-  ChevronRight,
-  Clock,
-  Luggage,
-  Plane,
-  Share2,
-} from 'lucide-react';
+import { Calendar, Check, ChevronRight, Clock, Share2, User } from 'lucide-react';
 import { useBlogCategories, usePost } from '../hooks/usePosts';
 import { formatDate } from '../lib/format';
 import { Container } from '../components/ui/Container';
@@ -24,7 +14,7 @@ import {
 } from '../components/blog/CategorySidebarList';
 import { RecentPostsList } from '../components/blog/RecentPostsList';
 import { RelatedProductsSection } from '../components/blog/RelatedProductsSection';
-import { buildBlogPostingSchema, buildBreadcrumbSchema } from '../lib/seo';
+import { AUTHOR_NAME, buildBlogPostingSchema, buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { LocationBadge } from '../components/common/LocationBadge';
 import { DynamicWidget } from '../components/widgets/DynamicWidget';
 import { resolvePostWidgetNiche } from '../lib/postWidgetNiche';
@@ -99,6 +89,7 @@ export function BlogPostPage() {
   const cover = data.cover_image_url ?? data.og_image_url;
   const readingMinutes = estimateReadingMinutes(data.content);
 
+  const faqSchema = buildFaqSchema(data.content);
   const activeCategory = data.category_id
     ? categories.data?.find((c) => c.id === data.category_id) ?? null
     : null;
@@ -126,6 +117,7 @@ export function BlogPostPage() {
               : []),
             { name: data.title, path: `/blog/${data.slug}` },
           ]),
+          ...(faqSchema ? [faqSchema] : []),
         ]}
       />
 
@@ -192,6 +184,7 @@ export function BlogPostPage() {
             {/* Meta: data · local · tempo de leitura · compartilhar */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-100 py-3.5 text-[13px] text-slate-600">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Link to="/sobre" className="inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-[var(--color-primary)]"><User className="h-4 w-4 text-slate-400" aria-hidden="true" />Por {AUTHOR_NAME}</Link>
                 {data.published_at ? (
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
@@ -250,7 +243,10 @@ export function BlogPostPage() {
               dangerouslySetInnerHTML={{ __html: data.content }}
             />
 
-            {/* Widget de parceiro contextual (após o corpo do artigo, sem interromper a leitura) */}
+            {/* Ofertas associadas ao post (curadoria do editor) logo após o artigo */}
+            <RelatedProductsSection postId={data.id} />
+
+            {/* Widget de parceiro complementar (depois das ofertas, sem interromper a leitura) */}
             <DynamicWidget
               niche={resolvePostWidgetNiche({
                 slug: data.slug,
@@ -260,45 +256,6 @@ export function BlogPostPage() {
               locationId={data.location_id}
               className="mt-12"
             />
-
-            {/* Curadoria do editor */}
-            <div className="mx-auto mt-12 max-w-3xl rounded-2xl border border-slate-200/80 bg-[var(--color-surface-tint)] p-6 sm:p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#065f63]">
-                Curadoria do editor
-              </p>
-              <h2 className="font-heading mt-1.5 text-lg font-bold text-slate-900 sm:text-xl">
-                Planeje sua viagem com ofertas selecionadas
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Compare opções de pacotes, aluguel de carros e equipamentos de viagem nos nossos parceiros confiáveis.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link
-                  to="/pacotes-de-viagem"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-dark)]"
-                >
-                  <Plane className="h-4 w-4" aria-hidden="true" />
-                  Ver pacotes
-                </Link>
-                <Link
-                  to="/veiculos"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-                >
-                  <Car className="h-4 w-4" aria-hidden="true" />
-                  Alugar carro
-                </Link>
-                <Link
-                  to="/equipamentos"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-                >
-                  <Luggage className="h-4 w-4" aria-hidden="true" />
-                  Equipamentos
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <RelatedProductsSection postId={data.id} />
           </div>
 
           <aside className="lg:col-span-1">

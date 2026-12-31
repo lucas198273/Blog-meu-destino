@@ -57,6 +57,14 @@ const TermsPage = lazy(() =>
 const PrivacyPage = lazy(() =>
   import('../pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
+const MaterialsPage = lazy(() =>
+  import('../pages/MaterialsPage').then((m) => ({ default: m.MaterialsPage })),
+);
+const MaterialDetailPage = lazy(() =>
+  import('../pages/MaterialDetailPage').then((m) => ({
+    default: m.MaterialDetailPage,
+  })),
+);
 const NotFoundPage = lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
@@ -100,6 +108,11 @@ export const routes: RouteObject[] = [
       { path: 'categorias', element: withSuspense(<ProductCategoriesPage />) },
       { path: 'destino/:slug', element: withSuspense(<ProductPage />) },
       { path: 'produto/:slug', element: withSuspense(<ProductDetailPage />) },
+      { path: 'materiais-gratuitos', element: withSuspense(<MaterialsPage />) },
+      {
+        path: 'materiais-gratuitos/:slug',
+        element: withSuspense(<MaterialDetailPage />),
+      },
       { path: 'sobre', element: withSuspense(<AboutPage />) },
       { path: 'contato', element: withSuspense(<ContactPage />) },
       { path: 'termos-de-uso', element: withSuspense(<TermsPage />) },
